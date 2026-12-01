@@ -12,11 +12,10 @@ use App\Models\Macro;
 
 class NutritionController extends Controller
 {
-    public function __construct()
-    {
-        $this->nutritionApiService = app(NutritionApiService::class);
-        $this->nutritionService = app(NutritionService::class);
-    }
+    public function __construct(
+        private NutritionApiService $nutritionApiService,
+        private NutritionService $nutritionService
+    ) {}
 
     public function index()
     {

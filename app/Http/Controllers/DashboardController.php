@@ -11,18 +11,23 @@ use App\Models\Macro;
 
 class DashboardController extends Controller
 {
-    public function index(FitnessService $fitnessService, NutritionService $nutritionService)
+    public function __construct(
+        private FitnessService $fitnessService,
+        private NutritionService $nutritionService
+    ) {}
+    
+    public function index()
     {
         $fitnessData   = Fitness::where('user_id', auth()->id())->first();
         $nutritionData = Nutrition::getDailyNutritionForUser(auth()->id());
         $macroData     = Macro::where('user_id', auth()->id())->first();
 
         if ($fitnessData) {
-            $fitnessMetrics = $fitnessService->getFitnessMetrics($fitnessData);
+            $fitnessMetrics = $this->fitnessService->getFitnessMetrics($fitnessData);
             $fitnessData = array_merge($fitnessData ? $fitnessData->toArray() : [], $fitnessMetrics);
         } 
 
-        $totals = $nutritionService->totalsForUser(auth()->id(), $macroData, $nutritionData);
+        $totals = $this->nutritionService->totalsForUser(auth()->id(), $macroData, $nutritionData);
 
         return response()
             ->view('dashboard', array_merge($totals, compact(

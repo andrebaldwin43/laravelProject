@@ -8,13 +8,17 @@ use App\Services\Fitness\FitnessService;
 
 class MacroController extends Controller
 {
-    public function edit(FitnessService $fitnessService)
+    public function __construct(
+        private FitnessService $fitnessService
+    ) {}
+
+    public function edit()
     {
         $fitnessData = Fitness::where('user_id', auth()->id())->first();
         $macroData = Macro::where('user_id', auth()->id())->first();
 
         if ($fitnessData) {
-            $fitnessMetrics = $fitnessService->getFitnessMetrics($fitnessData);
+            $fitnessMetrics = $this->fitnessService->getFitnessMetrics($fitnessData);
             $fitnessData = array_merge($fitnessData ? $fitnessData->toArray() : [], $fitnessMetrics);
         }
 

@@ -29,23 +29,31 @@ class Nutrition extends Model
         return $this->belongsTo(User::class);
     }
 
-    // function to get get all nutrition records for the current user and date and add them together
     public static function getDailyNutritionForUser($userId)
     {
-        return self::where('user_id', $userId)
+        $totals = self::where('user_id', $userId)
             ->whereDate('created_at', now()->toDateString())
-            ->get()
-            ->reduce(function ($carry, $item) {
-                foreach ($item->getAttributes() as $key => $value) {
-                    if (in_array($key, ['id', 'user_id', 'created_at', 'updated_at'])) {
-                        continue;
-                    }
+            ->selectRaw('
+                COUNT(*) as record_count,
+                COALESCE(SUM(calories), 0) as calories,
+                COALESCE(SUM(protein), 0) as protein,
+                COALESCE(SUM(carbohydrate), 0) as carbohydrate,
+                COALESCE(SUM(fat), 0) as fat,
+                COALESCE(SUM(fiber), 0) as fiber,
+                COALESCE(SUM(sugar), 0) as sugar,
+                COALESCE(SUM(cholesterol), 0) as cholesterol,
+                COALESCE(SUM(sodium), 0) as sodium,
+                COALESCE(SUM(saturated_fat), 0) as saturated_fat
+            ')
+            ->first();
 
-                    $carry[$key] = ($carry[$key] ?? 0) + $value;
-                }
+        if ((int) $totals->record_count === 0) {
+            return [];
+        }
 
-                return $carry;
+        $totals = $totals->getAttributes();
+        unset($totals['record_count']);
 
-            }, []);
+        return array_map('intval', $totals);
     }
 }

@@ -1,0 +1,47 @@
+services:
+  app:
+    build:
+      context: ..
+      dockerfile: docker/Dockerfile
+    image: laravel-app:ec2
+    restart: unless-stopped
+    env_file:
+      - ../.env.prod
+    environment:
+      DB_CONNECTION: mysql
+      DB_URL: ""
+      DB_HOST: db
+      DB_PORT: "3306"
+      DB_DATABASE: ${DB_DATABASE:?Set DB_DATABASE in .env.prod}
+      DB_USERNAME: ${DB_USERNAME:?Set DB_USERNAME in .env.prod}
+      DB_PASSWORD: ${DB_PASSWORD:?Set DB_PASSWORD in .env.prod}
+      DB_SOCKET: ""
+      MYSQL_ATTR_SSL_CA: ""
+    ports:
+      - "80:80"
+    volumes:
+      - app-storage:/var/www/storage/app
+    depends_on:
+      db:
+        condition: service_healthy
+
+  db:
+    image: mysql:8.0
+    restart: unless-stopped
+    environment:
+      MYSQL_DATABASE: ${DB_DATABASE:?Set DB_DATABASE in .env.prod}
+      MYSQL_USER: ${DB_USERNAME:?Set DB_USERNAME in .env.prod}
+      MYSQL_PASSWORD: ${DB_PASSWORD:?Set DB_PASSWORD in .env.prod}
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD:?Set MYSQL_ROOT_PASSWORD in .env.prod}
+    volumes:
+      - mysql-data:/var/lib/mysql
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "127.0.0.1", "--silent"]
+      interval: 10s
+      timeout: 5s
+      retries: 12
+      start_period: 30s
+
+volumes:
+  app-storage:
+  mysql-data:

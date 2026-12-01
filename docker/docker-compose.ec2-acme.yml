@@ -1,0 +1,19 @@
+services:
+  app:
+    volumes:
+      - acme-challenge:/var/www/public/.well-known/acme-challenge
+      - letsencrypt:/etc/letsencrypt:ro
+
+  certbot:
+    image: certbot/certbot:v5.4.0
+    profiles:
+      - tools
+    volumes:
+      - acme-challenge:/var/www/certbot/.well-known/acme-challenge
+      - letsencrypt:/etc/letsencrypt
+      - certbot-logs:/var/log/letsencrypt
+
+volumes:
+  acme-challenge:
+  letsencrypt:
+  certbot-logs:

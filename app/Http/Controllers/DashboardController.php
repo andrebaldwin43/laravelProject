@@ -27,7 +27,7 @@ class DashboardController extends Controller
             $fitnessData = array_merge($fitnessData ? $fitnessData->toArray() : [], $fitnessMetrics);
         } 
 
-        $totals = $this->nutritionService->totalsForUser(auth()->id(), $macroData, $nutritionData);
+        $totals = $this->nutritionService->totalsForUser($macroData, $nutritionData);
 
         return response()
             ->view('dashboard', array_merge($totals, compact(

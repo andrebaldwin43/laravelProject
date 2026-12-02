@@ -4,7 +4,7 @@ namespace App\Services\Nutrition;
 
 class NutritionService
 {
-    public function totalsForUser($userId, $macroData, $dailyNutrition): array
+    public function totalsForUser($macroData, $dailyNutrition): array
     {
         $goals = [
             'calories' => (int) ($macroData->daily_calories ?? 0),

@@ -33,45 +33,45 @@ class FitnessService
         ];
     }
 
-    function calculateCalories(
-    float $weightLb,
-    int   $heightFt,
-    int   $heightIn,
-    int   $age,
-    int   $genderNumeric,
-    float $activityLevel
-): array {
-    // Unit conversions for Mifflin–St Jeor
-    $weightKg = $weightLb * 0.45359237;
-    $heightCm = (($heightFt * 12) + $heightIn) * 2.54;
+    private function calculateCalories(
+        float $weightLb,
+        int   $heightFt,
+        int   $heightIn,
+        int   $age,
+        int   $genderNumeric,
+        float $activityLevel
+    ): array {
+        // Unit conversions for Mifflin–St Jeor
+        $weightKg = $weightLb * 0.45359237;
+        $heightCm = (($heightFt * 12) + $heightIn) * 2.54;
 
-    // BMR
-    $genderAdjustment = ($genderNumeric === 1) ? 5 : -161;
-    $bmr = (10 * $weightKg) + (6.25 * $heightCm) - (5 * $age) + $genderAdjustment;
+        // BMR
+        $genderAdjustment = ($genderNumeric === 1) ? 5 : -161;
+        $bmr = (10 * $weightKg) + (6.25 * $heightCm) - (5 * $age) + $genderAdjustment;
 
-    // Maintenance calories (TDEE)
-    $maintenance = $bmr * $activityLevel;
+        // Maintenance calories (TDEE)
+        $maintenance = $bmr * $activityLevel;
 
-    // Goal targets
-    $mildCut       = $maintenance - 250; // ~0.5 lb/week loss
-    $cut           = $maintenance - 500; // ~1.0 lb/week loss
-    $aggressiveCut = $maintenance - 750; // ~1.5 lb/week loss
-    $mildBulk      = $maintenance + 250; // ~0.5 lb/week gain
-    $bulk          = $maintenance + 500; // ~1.0 lb/week gain
+        // Goal targets
+        $mildCut       = $maintenance - 250; // ~0.5 lb/week loss
+        $cut           = $maintenance - 500; // ~1.0 lb/week loss
+        $aggressiveCut = $maintenance - 750; // ~1.5 lb/week loss
+        $mildBulk      = $maintenance + 250; // ~0.5 lb/week gain
+        $bulk          = $maintenance + 500; // ~1.0 lb/week gain
 
-    // Optional floor so targets don't go unrealistically low
-    $mildCut       = max($mildCut, 1200);
-    $cut           = max($cut, 1200);
-    $aggressiveCut = max($aggressiveCut, 1200);
+        // Optional floor so targets don't go unrealistically low
+        $mildCut       = max($mildCut, 1200);
+        $cut           = max($cut, 1200);
+        $aggressiveCut = max($aggressiveCut, 1200);
 
-    return [
-        'bmr'            => round($bmr),
-        'maintenance'    => round($maintenance),
-        'cut_mild'       => round($mildCut),
-        'cut'            => round($cut),
-        'aggressive_cut' => round($aggressiveCut),
-        'bulk_mild'      => round($mildBulk),
-        'bulk'           => round($bulk),
-    ];
-}
+        return [
+            'bmr'            => round($bmr),
+            'maintenance'    => round($maintenance),
+            'cut_mild'       => round($mildCut),
+            'cut'            => round($cut),
+            'aggressive_cut' => round($aggressiveCut),
+            'bulk_mild'      => round($mildBulk),
+            'bulk'           => round($bulk),
+        ];
+    }
 }

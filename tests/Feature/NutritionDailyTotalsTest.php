@@ -14,37 +14,41 @@ class NutritionDailyTotalsTest extends TestCase
     public function test_it_sums_only_the_users_nutrition_records_for_today(): void
     {
         $user = User::create([
-            'name' => 'Test User',
-            'email' => 'user@example.com',
+            'name'     => 'Test User',
+            'email'    => 'user@example.com',
             'password' => 'password',
         ]);
+
         $otherUser = User::create([
-            'name' => 'Other User',
-            'email' => 'other@example.com',
+            'name'     => 'Other User',
+            'email'    => 'other@example.com',
             'password' => 'password',
         ]);
 
         Nutrition::create([
-            'user_id' => $user->id,
-            'calories' => 120,
-            'protein' => 10,
+            'user_id'      => $user->id,
+            'calories'     => 120,
+            'protein'      => 10,
             'carbohydrate' => 15,
         ]);
+
         Nutrition::create([
             'user_id' => $user->id,
-            'calories' => 80,
-            'protein' => 5,
+            'calories'     => 80,
+            'protein'      => 5,
             'carbohydrate' => 20,
         ]);
+
         Nutrition::forceCreate([
-            'user_id' => $user->id,
-            'calories' => 500,
-            'created_at' => now()->subDay(),
-            'updated_at' => now()->subDay(),
+            'user_id'      => $user->id,
+            'calories'     => 500,
+            'created_at'   => now()->subDay(),
+            'updated_at'   => now()->subDay(),
         ]);
+
         Nutrition::create([
-            'user_id' => $otherUser->id,
-            'calories' => 900,
+            'user_id'      => $otherUser->id,
+            'calories'     => 900,
         ]);
 
         $dailyTotals = Nutrition::getDailyNutritionForUser($user->id);
@@ -58,8 +62,8 @@ class NutritionDailyTotalsTest extends TestCase
     public function test_it_returns_an_empty_array_when_the_user_has_no_nutrition_records_today(): void
     {
         $user = User::create([
-            'name' => 'Test User',
-            'email' => 'user@example.com',
+            'name'     => 'Test User',
+            'email'    => 'user@example.com',
             'password' => 'password',
         ]);
 

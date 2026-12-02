@@ -106,7 +106,7 @@ class NutritionController extends Controller
 
                 $daily  = Nutrition::getDailyNutritionForUser($userId);
                 $macros = Macro::where('user_id', $userId)->first();
-                $totals = $this->nutritionService->totalsForUser($userId, $macros, $daily);
+                $totals = $this->nutritionService->totalsForUser($macros, $daily);
 
                 return response()->json([
                     'data' => [...$totals, 'daily' => $daily],

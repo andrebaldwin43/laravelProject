@@ -19,8 +19,7 @@ WORKDIR /var/www
 COPY . .
 COPY --from=assets /app/public/build public/build
 
-RUN cp certs/aiven-ca.pem /etc/ssl/certs/aiven-ca.pem \
-    && composer install --no-dev --no-interaction --prefer-dist --optimize-autoloader \
+RUN composer install --no-dev --no-interaction --prefer-dist --optimize-autoloader \
     && chown -R www-data:www-data storage bootstrap/cache
 
 RUN rm -f /etc/nginx/sites-enabled/default

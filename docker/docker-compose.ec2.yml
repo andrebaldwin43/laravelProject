@@ -16,7 +16,6 @@ services:
       DB_USERNAME: ${DB_USERNAME:?Set DB_USERNAME in .env.prod}
       DB_PASSWORD: ${DB_PASSWORD:?Set DB_PASSWORD in .env.prod}
       DB_SOCKET: ""
-      MYSQL_ATTR_SSL_CA: ""
     ports:
       - "80:80"
     volumes:

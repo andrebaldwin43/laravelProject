@@ -10,6 +10,7 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
 use Illuminate\Database\Eloquent\Relations\HasOne;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Contracts\Auth\CanResetPassword;
 use App\Models\Fitness;
 use App\Models\Macro;
@@ -43,5 +44,10 @@ class User extends Authenticatable implements CanResetPassword
     public function macro(): HasOne
     {
         return $this->hasOne(Macro::class);
+    }
+
+    public function dishes(): HasMany
+    {
+        return $this->hasMany(Dish::class);
     }
 }

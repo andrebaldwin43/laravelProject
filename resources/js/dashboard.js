@@ -29,12 +29,20 @@ const button = document.getElementById('menu-toggle');
         });
     });
 
-    // Hide food search section if results or nutrition data are present
+    // Hide food search section if results are present
     const foodLookup = document.getElementById('food-lookup');
     const foodResults = document.getElementById('food-results');
     const nutritionData = document.getElementById('nutrition-data');
 
-    if (foodResults || nutritionData) {
+    if (foodResults) {
         foodLookup?.classList.add('hidden');
+    }
+
+    if (nutritionData instanceof HTMLDialogElement) {
+        nutritionData.removeAttribute('open');
+        nutritionData.showModal();
+        nutritionData.addEventListener('close', () => {
+            if (!foodResults) foodLookup?.querySelector('#query')?.focus();
+        });
     }
    

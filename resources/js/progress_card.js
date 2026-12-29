@@ -10,6 +10,7 @@
     if (!card) return;
     const ring = card.querySelector('[data-ring]');
     const valueEl = card.querySelector('[data-value]');
+    const remainingLabel = card.querySelector('[data-remaining-label]');
     if (!ring || !valueEl) return;
 
     const c = Number(card.dataset.circumference || 0);
@@ -20,6 +21,9 @@
     const pct = m > 0 ? Math.min(Math.max(v / m, 0), 1) : 0;
     ring.style.strokeDashoffset = String(c * (1 - pct));
     valueEl.textContent = v.toLocaleString(undefined, { maximumFractionDigits: 1 });
+    valueEl.classList.toggle('text-red-600', v === 0);
+    remainingLabel?.classList.toggle('text-red-600', v === 0);
+    remainingLabel?.classList.toggle('text-gray-600', v !== 0);
   }
 
   function setDailyNutrition(daily) {
@@ -67,9 +71,11 @@
       e.stopPropagation();
 
       const submitBtn = form.querySelector('[type="submit"]');
+      const errorMessage = form.querySelector('[data-nutrition-error]');
       
       // Disable the submit button to prevent multiple submissions
       if (submitBtn) submitBtn.disabled = true;
+      errorMessage?.classList.add('hidden');
 
       try {
         const { csrfToken } = getConfig();
@@ -90,9 +96,10 @@
         applyTotals(payload.data);
 
         document.getElementById('food-lookup')?.classList.remove('hidden');
-        document.getElementById('nutrition-data')?.classList.add('hidden');
+        document.getElementById('nutrition-data')?.close();
       } catch (err) {
-          console.error(err);
+        errorMessage?.classList.remove('hidden');
+        console.error(err);
       } finally {
           if (submitBtn) submitBtn.disabled = false;
       }

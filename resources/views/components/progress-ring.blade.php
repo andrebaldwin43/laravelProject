@@ -39,8 +39,8 @@
         </svg>
 
         <div class="absolute inset-0 flex flex-col items-center justify-center">
-            <div data-value class="text-lg font-bold leading-none">{{ number_format($value) }}</div>
-            <div class="text-sm text-gray-600">{{ $label }}</div>
+            <div data-value @class(['text-lg font-bold leading-none', 'text-red-600' => $v === 0.0])>{{ number_format($value) }}</div>
+            <div data-remaining-label @class(['text-sm', 'text-red-600' => $v === 0.0, 'text-gray-600' => $v !== 0.0])>{{ $label }}</div>
         </div>
     </div>
 </div>

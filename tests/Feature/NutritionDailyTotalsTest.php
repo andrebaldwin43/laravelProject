@@ -70,6 +70,56 @@ class NutritionDailyTotalsTest extends TestCase
         $this->assertSame([], Nutrition::getDailyNutritionForUser($user->id));
     }
 
+    public function test_dashboard_highlights_zero_remaining_in_red(): void
+    {
+        $user = User::factory()->create();
+        $user->macro()->create([
+            'daily_calories' => 2000,
+            'daily_protein' => 150,
+            'daily_carbohydrate' => 250,
+            'daily_fat' => 70,
+        ]);
+        Nutrition::create([
+            'user_id' => $user->id,
+            'calories' => 1500,
+            'fat' => 80,
+        ]);
+
+        $response = $this->withoutVite()->actingAs($user)->get(route('dashboard'));
+        $response->assertOk();
+
+        foreach (['calories' => ['500', false], 'fat' => ['0', true]] as $ring => [$remaining, $isRed]) {
+            $pattern = '/id="ring-' . $ring . '"(?:(?!id="ring-)[\s\S])*?<div data-value class="([^"]*)">'
+                . preg_quote($remaining, '/') . '<\/div>\s*<div data-remaining-label class="([^"]*)">Remaining<\/div>/';
+            $this->assertMatchesRegularExpression($pattern, $response->getContent());
+            preg_match($pattern, $response->getContent(), $matches);
+            $this->assertSame($isRed, str_contains($matches[1], 'text-red-600'));
+            $this->assertSame($isRed, str_contains($matches[2], 'text-red-600'));
+        }
+    }
+
+    public function test_food_nutrition_details_are_shown_in_an_accessible_dialog(): void
+    {
+        $user = User::factory()->create();
+
+        $this->withoutVite()->actingAs($user)->get(route('dashboard'))
+            ->assertDontSee('id="nutrition-data"', false);
+
+        $this->withSession(['nutritionData' => ['calories' => 250, 'protein' => 20]])
+            ->get(route('dashboard'))
+            ->assertOk()
+            ->assertSeeInOrder([
+                '<dialog id="nutrition-data" open aria-labelledby="nutrition-data-title"',
+                '<h2 id="nutrition-data-title"',
+                'method="dialog"',
+                'aria-label="Close nutrition details"',
+                'id="add-nutrition-form"',
+                'data-nutrition-error',
+                'name="calories" value="250"',
+                'name="protein" value="20"',
+            ], false);
+    }
+
     public function test_a_user_can_save_a_dish_without_adding_it_to_daily_nutrition(): void
     {
         $user = User::factory()->create();

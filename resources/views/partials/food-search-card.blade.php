@@ -28,18 +28,28 @@
         </div>
     @endif
     @if (session('nutritionData'))
-        <div id="nutrition-data" class="bg-amber-100 p-6 mt-6 rounded-lg shadow-sm [&>div]:mb-1 [&>div]:flex [&>div]:gap-4 [&_p]:flex-1 [&_p:nth-of-type(2)]:text-right">
-            <h1 class="text-base font-bold text-center mb-4">Nutrition Data</h1>
-            @foreach (session('nutritionData') as $key => $value)
-                <div>
-                    <p>{{ ucfirst(str_replace('_', ' ', $key)) }}: </p>
-                    <p>{{ number_format($value ?? 0, 0) }} g</p>
-                </div>
-            @endforeach
+        <dialog id="nutrition-data" open aria-labelledby="nutrition-data-title"
+            class="fixed inset-0 m-auto max-h-[90vh] w-[calc(100%-2rem)] max-w-md overflow-y-auto rounded-lg bg-amber-100 p-6 shadow-xl backdrop:bg-black/50">
+            <div class="mb-4 flex items-center justify-between gap-4">
+                <h2 id="nutrition-data-title" class="text-base font-bold">Nutrition Data</h2>
+                <form method="dialog">
+                    <button type="submit" autofocus class="text-blue-600 hover:underline" aria-label="Close nutrition details">Close</button>
+                </form>
+            </div>
+
+            <div class="space-y-1">
+                @foreach (session('nutritionData') as $key => $value)
+                    <div class="flex justify-between gap-4">
+                        <p>{{ ucfirst(str_replace('_', ' ', $key)) }}: </p>
+                        <p>{{ number_format($value ?? 0, 0) }} g</p>
+                    </div>
+                @endforeach
+            </div>
 
             <form id="add-nutrition-form" method="POST" action="{{ route('nutrition.addFromSearch') }}">
                 @csrf
                 <p class="text-red-600 text-sm mt-4 text-center">Please review the nutrition data before adding it to your daily intake.</p>
+                <p data-nutrition-error role="alert" class="hidden text-red-600 text-sm mt-2 text-center">Could not confirm the addition. Check your daily totals before trying again.</p>
                 <div class="text-center">
                     <x-form.button class="bg-green-700 hover:bg-green-900 hover:text-white text-white rounded py-1! px-4! mt-2" type="submit" title="Add to daily nutrition" />
                 </div>
@@ -54,8 +64,5 @@
                     <input type="hidden" name="{{ $key }}" value="{{ $value }}">
                 @endforeach
             </form>
-
-            
-        </div>
+        </dialog>
     @endif
-</div>

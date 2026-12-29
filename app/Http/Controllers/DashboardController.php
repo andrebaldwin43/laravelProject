@@ -21,6 +21,7 @@ class DashboardController extends Controller
         $fitnessData   = Fitness::where('user_id', auth()->id())->first();
         $nutritionData = Nutrition::getDailyNutritionForUser(auth()->id());
         $macroData     = Macro::where('user_id', auth()->id())->first();
+        $dishes        = auth()->user()->dishes()->orderBy('name')->get();
 
         if ($fitnessData) {
             $fitnessMetrics = $this->fitnessService->getFitnessMetrics($fitnessData);
@@ -33,7 +34,8 @@ class DashboardController extends Controller
             ->view('dashboard', array_merge($totals, compact(
                 'fitnessData',
                 'nutritionData',
-                'macroData'
+                'macroData',
+                'dishes'
         )))
         ->header('Cache-Control', 'no-store, no-cache, must-revalidate');
     }

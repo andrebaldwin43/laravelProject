@@ -40,5 +40,9 @@
         <div class="sm:border-r pr-2 border-gray-500">
            @include('partials.nutrition-data-card', ['nutritionData' => $nutritionData])
         </div>
+
+        <div>
+            @include('partials.saved-dishes-card', ['dishes' => $dishes])
+        </div>
     </div>
 </x-layout>

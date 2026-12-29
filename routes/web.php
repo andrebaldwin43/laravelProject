@@ -11,6 +11,7 @@ use Illuminate\Auth\Events\PasswordReset;
 use App\Http\Controllers\FitnessController;
 use App\Http\Controllers\NutritionController;
 use App\Http\Controllers\MacroController;
+use App\Http\Controllers\DishController;
 
 Route::get('/', function () {
     return view('auth.login');
@@ -39,6 +40,9 @@ Route::middleware('auth')->group(function () {
     Route::get('food/search', [NutritionController::class, 'searchFood'])->name('food.search');
     Route::get('food/search/results/{foodid}', [NutritionController::class, 'showFoodSearchResults'])->name('food.results');
     Route::post('nutrition/add-from-search', [NutritionController::class, 'addNutritionFromSearch'])->name('nutrition.addFromSearch');
+    Route::get('dishes/create', [DishController::class, 'create'])->name('dishes.create');
+    Route::post('dishes', [DishController::class, 'store'])->name('dishes.store');
+    Route::post('dishes/add-to-daily', [DishController::class, 'addToDaily'])->name('dishes.addToDaily');
 });
 
 Route::middleware('auth')->group(function () {

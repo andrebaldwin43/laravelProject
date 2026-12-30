@@ -11,31 +11,31 @@ class NutritionServiceTest extends TestCase
     public function testGetTotalsForUser(): void
     {
         $macroData = new Macro([
-            'daily_calories' => 2000,
-            'daily_protein' => 150,
+            'daily_calories'     => 2000,
+            'daily_protein'      => 150,
             'daily_carbohydrate' => 250,
-            'daily_fat' => 70,
+            'daily_fat'          => 70,
         ]);
 
         $nutritionData = [
-            'calories' => 500,
-            'protein' => 40,
+            'calories'     => 500,
+            'protein'      => 40,
             'carbohydrate' => 60,
-            'fat' => 20,
+            'fat'          => 20,
         ];
 
         $service = new NutritionService();
         $totals = $service->totalsForUser($macroData, $nutritionData);
 
         $this->assertSame([
-            'goalCalories' => 2000,
-            'proteinGoal' => 150,
-            'carbsGoal' => 250,
-            'fatGoal' => 70,
+            'goalCalories'      => 2000,
+            'proteinGoal'       => 150,
+            'carbsGoal'         => 250,
+            'fatGoal'           => 70,
             'remainingCalories' => 1500,
-            'remainingProtein' => 110,
-            'remainingCarbs' => 190,
-            'remainingFat' => 50,
+            'remainingProtein'  => 110,
+            'remainingCarbs'    => 190,
+            'remainingFat'      => 50,
         ], $totals);
     }
 
@@ -43,16 +43,16 @@ class NutritionServiceTest extends TestCase
     public function testRemainingAmountsDoNotGoBelowZero(): void
     {
         $macroData = new Macro([
-            'daily_calories' => 2000,
-            'daily_protein' => 150,
+            'daily_calories'     => 2000,
+            'daily_protein'      => 150,
             'daily_carbohydrate' => 250,
-            'daily_fat' => 70,
+            'daily_fat'          => 70,
         ]);
         $nutritionData = [
-            'calories' => 2100,
-            'protein' => 160,
+            'calories'     => 2100,
+            'protein'      => 160,
             'carbohydrate' => 260,
-            'fat' => 80,
+            'fat'          => 80,
         ];
 
         $totals = (new NutritionService())->totalsForUser($macroData, $nutritionData);

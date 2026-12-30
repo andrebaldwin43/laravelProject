@@ -73,16 +73,18 @@ class NutritionDailyTotalsTest extends TestCase
     public function test_dashboard_highlights_zero_remaining_in_red(): void
     {
         $user = User::factory()->create();
+
         $user->macro()->create([
-            'daily_calories' => 2000,
-            'daily_protein' => 150,
+            'daily_calories'     => 2000,
+            'daily_protein'      => 150,
             'daily_carbohydrate' => 250,
-            'daily_fat' => 70,
+            'daily_fat'          => 70,
         ]);
+
         Nutrition::create([
-            'user_id' => $user->id,
+            'user_id'  => $user->id,
             'calories' => 1500,
-            'fat' => 80,
+            'fat'      => 80,
         ]);
 
         $response = $this->withoutVite()->actingAs($user)->get(route('dashboard'));
@@ -126,21 +128,22 @@ class NutritionDailyTotalsTest extends TestCase
         $otherUser = User::factory()->create();
 
         $this->actingAs($user)->post(route('dishes.store'), [
-            'name' => 'Chicken and rice',
-            'calories' => 300,
-            'protein' => 25,
+            'name'         => 'Chicken and rice',
+            'calories'     => 300,
+            'protein'      => 25,
             'carbohydrate' => 30,
-            'user_id' => $otherUser->id,
+            'user_id'      => $otherUser->id,
         ])->assertRedirect(route('dashboard'));
 
         $this->assertDatabaseHas('dishes', [
-            'user_id' => $user->id,
-            'name' => 'Chicken and rice',
-            'calories' => 300,
-            'protein' => 25,
+            'user_id'      => $user->id,
+            'name'         => 'Chicken and rice',
+            'calories'     => 300,
+            'protein'      => 25,
             'carbohydrate' => 30,
-            'fat' => null,
+            'fat'          => null,
         ]);
+        
         $this->assertDatabaseCount('nutrition', 0);
     }
 
@@ -173,21 +176,22 @@ class NutritionDailyTotalsTest extends TestCase
     public function test_adding_a_dish_records_a_scaled_snapshot_in_todays_totals(): void
     {
         $user = User::factory()->create();
+
         $dish = $user->dishes()->create([
-            'name' => 'Lunch',
-            'calories' => 301,
-            'protein' => 15,
+            'name'         => 'Lunch',
+            'calories'     => 301,
+            'protein'      => 15,
             'carbohydrate' => 20,
-            'sodium' => 120,
+            'sodium'       => 120,
         ]);
 
         $this->actingAs($user)->post(route('dishes.addToDaily'), [
-            'dish_id' => $dish->id,
+            'dish_id'  => $dish->id,
             'servings' => '1.50',
         ])->assertRedirect(route('dashboard'));
 
         $this->post(route('dishes.addToDaily'), [
-            'dish_id' => $dish->id,
+            'dish_id'  => $dish->id,
             'servings' => '0.50',
         ])->assertRedirect(route('dashboard'));
 
@@ -195,14 +199,16 @@ class NutritionDailyTotalsTest extends TestCase
         $dish->delete();
 
         $this->assertDatabaseHas('nutrition', [
-            'user_id' => $user->id,
-            'calories' => 452,
-            'protein' => 23,
+            'user_id'      => $user->id,
+            'calories'     => 452,
+            'protein'      => 23,
             'carbohydrate' => 30,
-            'sodium' => 180,
-            'fat' => null,
+            'sodium'       => 180,
+            'fat'          => null,
         ]);
+
         $totals = Nutrition::getDailyNutritionForUser($user->id);
+
         $this->assertSame(603, $totals['calories']);
         $this->assertSame(31, $totals['protein']);
         $this->assertSame(40, $totals['carbohydrate']);
@@ -214,7 +220,7 @@ class NutritionDailyTotalsTest extends TestCase
         $dish = User::factory()->create()->dishes()->create(['name' => 'Private', 'calories' => 200]);
 
         $this->actingAs($user)->post(route('dishes.addToDaily'), [
-            'dish_id' => $dish->id,
+            'dish_id'  => $dish->id,
             'servings' => 1,
         ])->assertNotFound();
 
@@ -227,14 +233,14 @@ class NutritionDailyTotalsTest extends TestCase
         $dish = $user->dishes()->create(['name' => 'Lunch', 'calories' => 200]);
 
         $this->actingAs($user)->post(route('dishes.store'), [
-            'name' => '',
+            'name'     => '',
             'calories' => -1,
-            'protein' => 1.5,
+            'protein'  => 1.5,
         ])->assertSessionHasErrors(['name', 'calories', 'protein']);
 
         foreach (['0', '-1', '0.001', '101'] as $servings) {
             $this->post(route('dishes.addToDaily'), [
-                'dish_id' => $dish->id,
+                'dish_id'  => $dish->id,
                 'servings' => $servings,
             ])->assertSessionHasErrors('servings');
         }

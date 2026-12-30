@@ -11,12 +11,12 @@ class FitnessServiceTest extends TestCase
     public function testGetFitnessMetrics(): void
     {
         $fitnessData = new Fitness([
-            'sex' => 'male',
+            'sex'            => 'male',
             'current_weight' => 180,
-            'height_ft' => 5,
-            'height_in' => 10,
-            'age' => 30,
-            'fitness_level' => 1.2
+            'height_ft'      => 5,
+            'height_in'      => 10,
+            'age'            => 30,
+            'fitness_level'  => 1.2
         ]);
 
         $service = new FitnessService();
